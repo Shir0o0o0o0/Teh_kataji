@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Produk — Admin Teh Kataji{% endblock %}
+
+{% block content %}
+<section class="shell-section" aria-labelledby="edit-products-heading">
+    <div class="admin-products-head">
+        <div>
+            <h1 id="edit-products-heading" class="page-title">Edit Produk</h1>
+            <div class="filter-bar">
+                <div class="filter-bar__group">
+                    <span class="filter-bar__label">Sort:</span>
+                    <a href="{% url 'core:admin_products' %}?category={{ selected_category }}&sort=az{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if sort == 'az' %}is-active{% endif %}">A - Z</a>
+                    <a href="{% url 'core:admin_products' %}?category={{ selected_category }}&sort={% if sort == 'az' %}za{% else %}az{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn" aria-label="Balik urutan">
+                        {% if sort == 'za' %}&darr;{% else %}&uarr;{% endif %}
+                    </a>
+                </div>
+
+                <div class="filter-bar__group">
+                    <span class="filter-bar__label">Category</span>
+                    <a href="{% url 'core:admin_products' %}?category=cold_ice&sort={{ sort }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if selected_category == 'cold_ice' %}is-active{% endif %}">Cold Ice</a>
+                    <a href="{% url 'core:admin_products' %}?category=warm&sort={{ sort }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if selected_category == 'warm' %}is-active{% endif %}">Warm</a>
+                    <a href="{% url 'core:admin_products' %}?category=all&sort={{ sort }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if selected_category == 'all' %}is-active{% endif %}">Semua</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-products-tools">
+            <button type="button" class="square-tool-btn square-tool-btn--danger" id="toggle-delete-mode" aria-pressed="false" title="Mode hapus produk">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 7H19M9 7V5H15V7M8 7L9 19H15L16 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+            <button type="button" class="square-tool-btn square-tool-btn--add" id="open-add-product" aria-label="Tambah produk baru" title="Tambah produk baru">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="admin-product-grid" id="admin-product-grid">
+        {% for product in products %}
+            <article class="admin-product-card">
+                <div class="admin-product-card__media">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" width="500" height="500">
+                    <span class="admin-stock-pill">Stok: {{ product.stock }}</span>
+                </div>
+
+                <div class="admin-product-card__bottom">
+                    <div class="admin-product-card__info">
+                        <h2 class="admin-product-card__name">{{ product.name }}</h2>
+                        <strong class="admin-product-card__price">{{ product.price_short }}</strong>
+                    </div>
+
+                    <div class="admin-product-card__btns">
+                        <button
+                            type="button"
+                            class="pencil-btn"
+                            data-edit-product
+                            data-id="{{ product.pk }}"
+                            data-name="{{ product.name }}"
+                            data-category="{{ product.category }}"
+                            data-tea-type="{{ product.tea_type }}"
+                            data-origin="{{ product.origin }}"
+                            data-weight="{{ product.weight }}"
+                            data-price="{{ product.price }}"
+                            data-cost-price="{{ product.cost_price }}"
+                            data-stock="{{ product.stock }}"
+                            data-image-path="{{ product.image_path }}"
+                            data-tasting-notes="{{ product.tasting_notes }}"
+                            data-description="{{ product.description }}"
+                            aria-label="Edit {{ product.name }}"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M4 20H8L18.5 9.5C19.3 8.7 19.3 7.4 18.5 6.6L17.4 5.5C16.6 4.7 15.3 4.7 14.5 5.5L4 16V20Z" fill="currentColor"/>
+                            </svg>
+                        </button>
+
+                        <form method="post" action="{% url 'core:admin_products' %}" class="admin-delete-form" hidden>
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="product_id" value="{{ product.pk }}">
+                            <button type="submit" class="delete-mini-btn" aria-label="Hapus {{ product.name }}">
+                                &times;
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-panel">
+                <p>Belum ada produk di kategori ini.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Native Modal Dialog for Add / Edit Product -->
+<dialog id="product-modal" class="tk-dialog" closedby="any" aria-labelledby="product-modal-title">
+    <div class="tk-dialog__header">
+        <h1 id="product-modal-title" class="tk-dialog__title">Tambah Produk</h1>
+        <button type="button" class="tk-dialog__close" id="close-product-modal" aria-label="Tutup dialog">&times;</button>
+    </div>
+
+    <form method="post" action="{% url 'core:admin_products' %}" enctype="multipart/form-data" class="tk-dialog__form" id="product-modal-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" id="modal-action" value="create">
+        <input type="hidden" name="product_id" id="modal-product-id" value="">
+
+        <div class="form-grid-2">
+            <div class="form-field">
+                <label for="modal-name">Nama Produk</label>
+                <input id="modal-name" name="name" type="text" required autofocus>
+            </div>
+
+            <div class="form-field">
+                <label for="modal-category">Kategori</label>
+                <select id="modal-category" name="category">
+                    {% for val, label in category_choices %}
+                        <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="modal-price">Harga Jual (IDR)</label>
+                <input id="modal-price" name="price" type="number" min="1000" step="500" required>
+            </div>
+
+            <div class="form-field">
+                <label for="modal-cost">Modal / HPP (IDR)</label>
+                <input id="modal-cost" name="cost_price" type="number" min="0" step="500" required>
+            </div>
+
+            <div class="form-field">
+                <label for="modal-stock">Stok</label>
+                <input id="modal-stock" name="stock" type="number" min="0" required>
+            </div>
+
+            <div class="form-field">
+                <label for="modal-weight">Kemasan / Berat</label>
+                <input id="modal-weight" name="weight" type="text" value="75g Loose Leaf Tin">
+            </div>
+
+            <div class="form-field">
+                <label for="modal-origin">Asal Kebun</label>
+                <input id="modal-origin" name="origin" type="text" value="West Java · 1,450m">
+            </div>
+
+            <div class="form-field">
+                <label for="modal-image-path">Foto Studio Bawaan</label>
+                <select id="modal-image-path" name="image_path">
+                    {% for path, label in preset_images %}
+                        <option value="{{ path }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label for="modal-uploaded-image">Atau Unggah Foto Baru (Opsional)</label>
+            <input id="modal-uploaded-image" name="uploaded_image" type="file" accept="image/*">
+        </div>
+
+        <div class="form-field">
+            <label for="modal-notes">Catatan Rasa</label>
+            <input id="modal-notes" name="tasting_notes" type="text">
+        </div>
+
+        <div class="form-field">
+            <label for="modal-description">Deskripsi</label>
+            <textarea id="modal-description" name="description" rows="3"></textarea>
+        </div>
+
+        <div class="tk-dialog__footer">
+            <button type="button" class="btn btn--soft" id="cancel-product-modal">Batal</button>
+            <button type="submit" class="btn btn--olive">Simpan Produk</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

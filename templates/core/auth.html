@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login / Register — Teh Kataji{% endblock %}
+{% block body_class %}theme-auth{% endblock %}
+
+{% block shell_override %}
+<main id="main-content" class="auth-stage">
+    <a href="{% url 'core:home' %}" class="auth-back-btn" aria-label="Kembali ke beranda">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5M5 12L11 6M5 12L11 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </a>
+
+    <section class="auth-card" aria-labelledby="auth-heading">
+        <div class="auth-card__visual">
+            <img
+                src="{% static 'images/hero-tea-ceremony.jpg' %}"
+                alt="Seduhan teh premium Teh Kataji"
+                width="1344"
+                height="756"
+            >
+        </div>
+
+        <div class="auth-card__panel">
+            <div class="auth-brand">
+                <img
+                    src="{% static 'images/logo-teh-kataji.png' %}"
+                    alt="Logo Teh Kataji"
+                    width="42"
+                    height="42"
+                >
+                <span>Teh Kataji</span>
+            </div>
+
+            <h1 id="auth-heading" class="auth-title">Login/Register</h1>
+            <p class="auth-subtitle">Welcome to Teh Kataji! - Let's get started</p>
+            <hr class="auth-divider">
+
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for message in messages %}
+                        <div class="flash-alert flash-alert--{{ message.tags|default:'info' }}">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'core:auth' %}" class="auth-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+
+                <div class="auth-field">
+                    <label for="id_username">Username/email</label>
+                    <input id="id_username" type="text" name="username" autocomplete="username" placeholder="nama@email.com">
+                </div>
+
+                <div class="auth-field">
+                    <label for="id_password">Password</label>
+                    <input id="id_password" type="password" name="password" autocomplete="current-password" placeholder="••••••••">
+                </div>
+
+                <div class="auth-submit-row">
+                    <button type="submit" class="btn btn--auth-cta">
+                        <span>Login/Register</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="auth-demo-box">
+                <p class="auth-demo-box__label">Akses cepat prototipe:</p>
+                <div class="auth-demo-box__actions">
+                    <form method="post" action="{% url 'core:auth' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="demo_role" value="customer">
+                        <input type="hidden" name="next" value="{{ next_url }}">
+                        <button type="submit" class="chip-btn">Masuk Pelanggan</button>
+                    </form>
+                    <form method="post" action="{% url 'core:auth' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="demo_role" value="admin">
+                        <button type="submit" class="chip-btn chip-btn--olive">Masuk Admin</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

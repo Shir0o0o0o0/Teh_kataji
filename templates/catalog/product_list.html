@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Produk Teh — Teh Kataji{% endblock %}
+
+{% block content %}
+<section class="shell-section">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Produk Teh Kataji</h1>
+            <div class="filter-bar">
+                <div class="filter-bar__group">
+                    <span class="filter-bar__label">Sort:</span>
+                    <a href="{% url 'catalog:product_list' %}?category={{ selected_category }}&sort=az{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if sort == 'az' %}is-active{% endif %}">A - Z</a>
+                    <a href="{% url 'catalog:product_list' %}?category={{ selected_category }}&sort=za{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if sort == 'za' %}is-active{% endif %}">Z - A</a>
+                    <a href="{% url 'catalog:product_list' %}?category={{ selected_category }}&sort=price_asc{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if sort == 'price_asc' %}is-active{% endif %}">Harga &uarr;</a>
+                </div>
+                <div class="filter-bar__group">
+                    <span class="filter-bar__label">Category</span>
+                    <a href="{% url 'catalog:product_list' %}?category=all&sort={{ sort }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if selected_category == 'all' %}is-active{% endif %}">Semua</a>
+                    <a href="{% url 'catalog:product_list' %}?category=cold_ice&sort={{ sort }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if selected_category == 'cold_ice' %}is-active{% endif %}">Cold Ice</a>
+                    <a href="{% url 'catalog:product_list' %}?category=warm&sort={{ sort }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="chip-btn {% if selected_category == 'warm' %}is-active{% endif %}">Warm</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if teas %}
+        <div class="ref-product-grid">
+            {% for tea in teas %}
+                {% include "partials/_product_card.html" with product=tea %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-panel">
+            <p>Produk tidak ditemukan untuk filter saat ini.</p>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn--olive">Tampilkan Semua Teh</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

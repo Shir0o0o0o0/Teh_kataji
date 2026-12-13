@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Admin — Teh Kataji{% endblock %}
+
+{% block content %}
+<section class="admin-dash" aria-labelledby="dash-heading">
+    <div class="page-head">
+        <h1 id="dash-heading" class="page-title">Dashboard</h1>
+        {% if pending_orders_count > 0 %}
+            <a href="{% url 'core:admin_orders' %}?status=pending" class="pending-pill">
+                {{ pending_orders_count }} Pesanan Menunggu Konfirmasi &rarr;
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Row 1: Sales Bar Chart + Products Sold Donut -->
+    <div class="dash-charts-grid">
+        <article class="dash-card dash-card--bars">
+            <div class="dash-card__head">
+                <h2 class="dash-card__title">Rata-rata Penjualan</h2>
+                <div class="period-switch">
+                    <a href="{% url 'core:admin_dashboard' %}?period=6" class="period-pill {% if period_days == '6' %}is-active{% endif %}">Few days</a>
+                    <a href="{% url 'core:admin_dashboard' %}?period=14" class="period-pill {% if period_days == '14' %}is-active{% endif %}">14 days</a>
+                </div>
+            </div>
+
+            <div class="bar-chart" role="img" aria-label="Grafik batang penjualan harian">
+                {% for day in daily_totals %}
+                    <div class="bar-chart__col" title="{{ day.label }}: Rp {{ day.amount_display }}">
+                        <div class="bar-chart__track">
+                            <span class="bar-chart__fill" data-bar-height="{{ day.height_pct }}"></span>
+                        </div>
+                        <span class="bar-chart__label">{{ day.label }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </article>
+
+        <article class="dash-card dash-card--donut">
+            <div class="dash-card__head">
+                <h2 class="dash-card__title">Produk Terjual</h2>
+            </div>
+
+            <div class="donut-wrap">
+                <svg class="donut-svg" id="sold-donut-svg" viewBox="0 0 160 160" width="160" height="160" aria-label="Proporsi produk terjual">
+                    <defs>
+                        <linearGradient id="oliveDonutGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#D4E19A"/>
+                            <stop offset="100%" stop-color="#96AB49"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="80" cy="80" r="56" fill="none" stroke="#DADAD5" stroke-width="24"/>
+                    <g id="donut-segments-group"></g>
+                </svg>
+
+                <ul class="donut-legend">
+                    {% for seg in donut_segments %}
+                        <li>
+                            <span class="donut-legend__dot" data-dot-color="{{ seg.color }}"></span>
+                            <span class="donut-legend__name">{{ seg.name }}</span>
+                            <span class="donut-legend__qty">({{ seg.qty }})</span>
+                        </li>
+                    {% empty %}
+                        <li>Belum ada penjualan terkonfirmasi.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </article>
+    </div>
+
+    <!-- Row 2: 4 KPI Stat Cards -->
+    <div class="kpi-grid">
+        <article class="kpi-card">
+            <span class="kpi-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="6" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+                    <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+            </span>
+            <span class="kpi-card__label">Total Modal</span>
+            <strong class="kpi-card__value">{{ total_modal_display }}</strong>
+        </article>
+
+        <article class="kpi-card">
+            <span class="kpi-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 17L10 11L14 15L20 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 7H20V11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="kpi-card__label">Total Penjualan</span>
+            <strong class="kpi-card__value">{{ total_sales_display }}</strong>
+        </article>
+
+        <article class="kpi-card">
+            <span class="kpi-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 5L5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="7.5" cy="7.5" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                    <circle cx="16.5" cy="16.5" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+            </span>
+            <span class="kpi-card__label">Presentase Jumlah Untung</span>
+            <strong class="kpi-card__value">{{ profit_pct }}%</strong>
+        </article>
+
+        <article class="kpi-card">
+            <span class="kpi-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M20 7L12 3L4 7V17L12 21L20 17V7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M4 7L12 11L20 7M12 11V21" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="kpi-card__label">Jumlah Stok Bahan</span>
+            <strong class="kpi-card__value">{{ total_stock }}</strong>
+        </article>
+    </div>
+
+    <!-- Row 3: Quick Action Cards -->
+    <div class="dash-actions-row">
+        <a href="{% url 'core:admin_products' %}" class="dash-action-card">
+            <span class="kpi-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 20H8L18.5 9.5C19.3 8.7 19.3 7.4 18.5 6.6L17.4 5.5C16.6 4.7 15.3 4.7 14.5 5.5L4 16V20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="dash-action-card__title">Edit Produk</span>
+            <span class="dash-action-card__btn" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+        </a>
+
+        <a href="{% url 'core:admin_orders' %}" class="dash-action-card">
+            <span class="kpi-card__icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 11L12 14L20 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M20 12V19C20 20.1 19.1 21 18 21H6C4.9 21 4 20.1 4 19V7C4 5.9 4.9 5 6 5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span class="dash-action-card__title">Kelola Pesanan ({{ pending_orders_count }} Pending)</span>
+            <span class="dash-action-card__btn" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+        </a>
+    </div>
+</section>
+
+{{ donut_segments|json_script:"donut-segments-data" }}
+{% endblock %}

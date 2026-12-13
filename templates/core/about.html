@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Tentang Teh Kataji{% endblock %}
+
+{% block content %}
+<section class="shell-story">
+    <figure class="shell-story__media">
+        <img
+            src="{% static 'images/story-highland-garden.jpg' %}"
+            alt="Perkebunan teh dataran tinggi Indonesia"
+            width="1248"
+            height="832"
+        >
+    </figure>
+    <div class="shell-story__content">
+        <p class="eyebrow">Tentang Kami</p>
+        <h1 class="section-heading-serif">Teh segar yang terjangkau, Pesanan cepat</h1>
+        <p class="story-copy">
+            Teh Kataji merupakan sebuah frenchise teh dimana kami mengutamakan harga yang terjangkau dan bahan baku yang fresh
+        </p>
+        <p class="story-copy">
+            Setiap produk yang anda beli membuat kami semakin bersemangat untuk melakukan ekspansi dan hadir untuk memperlihatkan bahwa teh yang terjangkau pun punya value
+        </p>
+        <a href="{% url 'catalog:product_list' %}" class="btn btn--olive">Lihat Semua Produk</a>
+    </div>
+</section>
+
+{% endblock %}

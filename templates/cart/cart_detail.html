@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Keranjang Anda — Teh Kataji{% endblock %}
+
+{% block content %}
+<section class="shell-section" aria-labelledby="cart-heading">
+    <div class="page-head">
+        <div>
+            <h1 id="cart-heading" class="page-title">Keranjang Anda</h1>
+        </div>
+    </div>
+
+    {% if items %}
+        <div class="row-card-list">
+            {% for item in items %}
+                <article class="row-card">
+                    <a href="{% url 'catalog:product_detail' slug=item.tea.slug %}" class="row-card__thumb">
+                        <img src="{{ item.tea.image_url }}" alt="{{ item.tea.name }}" width="88" height="88">
+                    </a>
+
+                    <div class="row-card__main">
+                        <h2 class="row-card__title">
+                            <a href="{% url 'catalog:product_detail' slug=item.tea.slug %}">{{ item.tea.name }}</a>
+                        </h2>
+                        <p class="row-card__price">{{ item.line_total_display }}</p>
+                    </div>
+
+                    <div class="row-card__qty">
+                        <form method="post" action="{% url 'cart:cart_update' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="slug" value="{{ item.tea.slug }}">
+                            <input type="hidden" name="action" value="decrement">
+                            <button type="submit" class="qty-btn" aria-label="Kurangi jumlah">-</button>
+                        </form>
+                        <span class="qty-val">{{ item.quantity }}</span>
+                        <form method="post" action="{% url 'cart:cart_update' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="slug" value="{{ item.tea.slug }}">
+                            <input type="hidden" name="action" value="increment">
+                            <button type="submit" class="qty-btn" aria-label="Tambah jumlah">+</button>
+                        </form>
+                    </div>
+
+                    <div class="row-card__action">
+                        <form method="post" action="{% url 'orders:order_checkout' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="slug" value="{{ item.tea.slug }}">
+                            <button type="submit" class="btn btn--olive-cta">Beli Sekarang</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <div class="cart-checkout-bar">
+            <div>
+                <span class="cart-checkout-bar__label">Total Keranjang ({{ cart_count }} item)</span>
+                <strong class="cart-checkout-bar__total">{{ subtotal_display }}</strong>
+            </div>
+            <form method="post" action="{% url 'orders:order_checkout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn--dark">Checkout Semua ({{ subtotal_display }})</button>
+            </form>
+        </div>
+    {% else %}
+        <div class="empty-panel">
+            <p>Keranjang belanja Anda masih kosong.</p>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn--olive">Jelajahi Produk Teh</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

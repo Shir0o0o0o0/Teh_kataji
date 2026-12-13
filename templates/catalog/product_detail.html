@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tea.name }} — Teh Kataji{% endblock %}
+
+{% block content %}
+<section class="detail-layout" aria-labelledby="detail-title">
+    <!-- Left Thumbnail Strip -->
+    <div class="detail-thumbs" role="list" aria-label="Galeri gambar produk">
+        {% for img_url in gallery_urls %}
+            <button
+                type="button"
+                class="detail-thumb {% if forloop.first %}is-active{% endif %}"
+                data-gallery-thumb="{{ img_url }}"
+                aria-label="Tampilkan gambar {{ forloop.counter }}"
+            >
+                <img src="{{ img_url }}" alt="{{ tea.name }} tampilan {{ forloop.counter }}" width="96" height="96">
+            </button>
+        {% endfor %}
+    </div>
+
+    <!-- Center Main Product Image Card -->
+    <div class="detail-stage">
+        <figure class="detail-stage__card">
+            <img
+                id="detail-main-image"
+                src="{{ tea.image_url }}"
+                alt="{{ tea.name }}"
+                fetchpriority="high"
+                width="900"
+                height="900"
+            >
+        </figure>
+    </div>
+
+    <!-- Right Info & Purchase Panel -->
+    <div class="detail-info">
+        <h1 id="detail-title" class="detail-title">{{ tea.name }}</h1>
+
+        <div class="detail-tags">
+            {% for tag in tea.category_tags %}
+                <span class="tag-pill">{{ tag }}</span>
+            {% endfor %}
+            <span class="tag-pill">{{ tea.weight }}</span>
+        </div>
+
+        <div class="detail-rating" aria-label="Rating {{ tea.rating }} dari 5">
+            <div class="star-row star-row--bright" aria-hidden="true">
+                {% for _ in "12345" %}
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 1.8L12.47 6.81L18 7.61L14 11.51L14.94 17.02L10 14.42L5.06 17.02L6 11.51L2 7.61L7.53 6.81L10 1.8Z"/>
+                    </svg>
+                {% endfor %}
+            </div>
+            <span class="detail-rating__text">{{ tea.rating }} ({{ tea.review_count }} reviews)</span>
+        </div>
+
+        <p class="detail-price">{{ tea.price_display }}</p>
+
+        <p class="detail-desc">
+            {{ tea.description|default:tea.tasting_notes }}
+        </p>
+
+        <dl class="detail-specs">
+            <div>
+                <dt>Asal</dt>
+                <dd>{{ tea.origin }}</dd>
+            </div>
+            <div>
+                <dt>Suhu &amp; Seduh</dt>
+                <dd>{{ tea.steep_temp }} · {{ tea.steep_time }}</dd>
+            </div>
+            <div>
+                <dt>Stok Tersedia</dt>
+                <dd>{{ tea.stock }} unit</dd>
+            </div>
+        </dl>
+
+        <div class="reviews-box">
+            <div class="reviews-box__head">
+                <h2>Top reviews</h2>
+                <a href="{% url 'core:home' %}#testimonials" class="reviews-box__more">More &rarr;</a>
+            </div>
+            <div class="reviews-box__list">
+                {% for rev in top_reviews %}
+                    <article class="mini-review">
+                        <div class="mini-review__head">
+                            <span class="mini-review__avatar" aria-hidden="true">{{ rev.author|slice:":1" }}</span>
+                            <div>
+                                <strong>{{ rev.author }}</strong>
+                                <div class="star-row star-row--sm" aria-hidden="true">
+                                    {% for _ in "12345" %}
+                                        <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M10 1.8L12.47 6.81L18 7.61L14 11.51L14.94 17.02L10 14.42L5.06 17.02L6 11.51L2 7.61L7.53 6.81L10 1.8Z"/>
+                                        </svg>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <p>{{ rev.comment }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="detail-cta-stack">
+            <div class="detail-cta-row">
+                <form method="post" action="{% url 'cart:cart_add' %}" class="detail-add-form" data-add-to-cart>
+                    {% csrf_token %}
+                    <input type="hidden" name="slug" value="{{ tea.slug }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn btn--black btn--full" {% if tea.stock < 1 %}disabled{% endif %}>
+                        {% if tea.stock < 1 %}Stok Habis{% else %}Tambahkan ke Keranjang{% endif %}
+                    </button>
+                </form>
+
+                <form method="post" action="{% url 'catalog:toggle_wishlist' slug=tea.slug %}">
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        class="wishlist-btn {% if is_wishlisted %}is-liked{% endif %}"
+                        aria-label="Simpan ke wishlist"
+                        aria-pressed="{% if is_wishlisted %}true{% else %}false{% endif %}"
+                    >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if is_wishlisted %}currentColor{% else %}none{% endif %}" aria-hidden="true">
+                            <path d="M12 20.5C12 20.5 4.5 15.6 4.5 9.6C4.5 6.9 6.6 4.8 9.2 4.8C10.7 4.8 11.6 5.6 12 6.5C12.4 5.6 13.3 4.8 14.8 4.8C17.4 4.8 19.5 6.9 19.5 9.6C19.5 15.6 12 20.5 12 20.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <form method="post" action="{% url 'cart:cart_add' %}">
+                {% csrf_token %}
+                <input type="hidden" name="slug" value="{{ tea.slug }}">
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="buy_now" value="1">
+                <button type="submit" class="btn btn--buy-now btn--full" {% if tea.stock < 1 %}disabled{% endif %}>
+                    Buy Now
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

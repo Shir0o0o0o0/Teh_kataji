@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Teh Kataji — Single-Origin Indonesian Tea{% endblock %}
+
+{% block content %}
+<!-- Hero Banner inside App-Shell -->
+<section class="shell-hero" aria-labelledby="hero-heading">
+    <div class="shell-hero__content">
+        <p class="eyebrow">Teh kataji</p>
+        <h1 id="hero-heading" class="shell-hero__title">
+            Teh yang menyegarkan hari mu
+        </h1>
+        <p class="shell-hero__lead">
+            dengan teh kami membantah sterotif bahwa teh hanya untuk dinikmati pagi hari dengan suhu teh nya yang hangat.
+        </p>
+        <div class="shell-hero__actions">
+            <a href="#featured-teas" class="btn btn--olive">Jelajahi Koleksi</a>
+            <a href="{% url 'core:about' %}" class="btn btn--soft">Tentang Teh Kataji</a>
+        </div>
+        <dl class="shell-hero__metrics">
+            <div>
+                <dt>Lokasi</dt>
+                <dd>pinggir jalan raya</dd>
+            </div>
+            <div>
+                <dt>Bahan baku</dt>
+                <dd>fressh</dd>
+            </div>
+            <div>
+                <dt>Varian</dt>
+                <dd>Milk &amp; Fruit</dd>
+            </div>
+        </dl>
+    </div>
+
+    <figure class="shell-hero__media">
+        <img
+            src="{% static 'images/kataji.png' %}"
+            alt="Teko keramik menuang teh hijau Indonesia ke cangkir di atas batu travertine"
+            fetchpriority="high"
+            width="1344"
+            height="756"
+        >
+    </figure>
+</section>
+
+<!-- Featured Tea Products -->
+<section id="featured-teas" class="shell-section" aria-labelledby="featured-heading">
+    <div class="page-head">
+        <div>
+            <h2 id="featured-heading" class="page-title">Koleksi Teh Pilihan</h2>
+        </div>
+
+        <div class="toolbar-pills" role="group" aria-label="Filter kategori teh">
+            <a href="{% url 'core:home' %}#featured-teas" class="chip-btn {% if selected_category == 'all' %}is-active{% endif %}">All</a>
+            <a href="{% url 'core:home' %}?category=cold_ice#featured-teas" class="chip-btn {% if selected_category == 'cold_ice' %}is-active{% endif %}">Cold Ice</a>
+            <a href="{% url 'core:home' %}?category=warm#featured-teas" class="chip-btn {% if selected_category == 'warm' %}is-active{% endif %}">Warm</a>
+        </div>
+    </div>
+
+    {% if featured_teas %}
+        <div class="ref-product-grid" id="featured-product-grid">
+            {% for tea in featured_teas %}
+                {% include "partials/_product_card.html" with product=tea %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-panel">
+            <p>Belum ada produk teh yang cocok dengan pencarian “{{ search_query }}”.</p>
+            <a href="{% url 'core:home' %}" class="btn btn--olive">Reset Pencarian</a>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Brand Story Section -->
+<section id="story" class="shell-story" aria-labelledby="story-heading">
+    <figure class="shell-story__media">
+        <img
+            src="{% static 'images/story-highland-garden.jpg' %}"
+            alt="Perkebunan teh dataran tinggi Jawa Barat di pagi berkabut"
+            loading="lazy"
+            width="1248"
+            height="832"
+        >
+    </figure>
+
+    <div class="shell-story__content">
+        <p class="eyebrow">Cerita Kami</p>
+        <h2 id="story-heading" class="section-heading-serif">Dari Kabut Sunda ke Cangkir Anda</h2>
+        <p class="story-copy">
+            Dalam bahasa Sunda, <em>kataji</em> berarti terpikat oleh ketenangan. Kami bermitra langsung dengan petani generasi ketiga di Garut, Pangalengan, Pekalongan, dan Gunung Kerinci untuk merawat setiap lot panen secara terpisah.
+        </p>
+        <div class="story-stats">
+            <div class="story-stat-box">
+                <strong>4 Kawasan</strong>
+                <span>Garut, Pangalengan, Dieng &amp; Kerinci</span>
+            </div>
+            <div class="story-stat-box">
+                <strong>48 Jam</strong>
+                <span>Dari pengeringan akhir hingga segel kaleng</span>
+            </div>
+        </div>
+        <a href="{% url 'core:about' %}" class="btn btn--dark">Pelajari Asal Kebun</a>
+    </div>
+</section>
+
+<!-- Benefits of Indonesian Tea -->
+<section id="benefits" class="shell-section" aria-labelledby="benefits-heading">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Keunggulan Terroir</p>
+            <h2 id="benefits-heading" class="page-title">Kebaikan Alami Teh Vulkanik Indonesia</h2>
+        </div>
+    </div>
+
+    <div class="benefits-grid">
+        {% for benefit in tea_benefits %}
+            <article class="benefit-tile">
+                <span class="benefit-tile__icon">
+                    {% include "partials/_benefit_icon.html" with name=benefit.icon %}
+                </span>
+                <h3 class="benefit-tile__title">{{ benefit.title }}</h3>
+                <p class="benefit-tile__desc">{{ benefit.description }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Customer Testimonials -->
+<section id="testimonials" class="shell-section" aria-labelledby="testimonials-heading">
+    <div class="page-head">
+        <div>
+            <p class="eyebrow">Ulasan Pelanggan</p>
+            <h2 id="testimonials-heading" class="page-title">Cerita dari Meja Seduh</h2>
+        </div>
+    </div>
+
+    <div class="testimonials-grid">
+        {% for item in testimonials %}
+            <blockquote class="testimonial-tile">
+                <div class="star-row" aria-label="Rating 5 dari 5">
+                    {% for _ in "12345" %}
+                        <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path d="M10 1.8L12.47 6.81L18 7.61L14 11.51L14.94 17.02L10 14.42L5.06 17.02L6 11.51L2 7.61L7.53 6.81L10 1.8Z"/>
+                        </svg>
+                    {% endfor %}
+                </div>
+                <p class="testimonial-tile__quote">“{{ item.quote }}”</p>
+                <footer class="testimonial-tile__meta">
+                    <strong>{{ item.author }}</strong>
+                    <span>{{ item.location }} · {{ item.tea_purchased }}</span>
+                </footer>
+            </blockquote>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

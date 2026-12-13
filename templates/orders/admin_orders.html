@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Pesanan — Admin Teh Kataji{% endblock %}
+
+{% block content %}
+<section class="shell-section" aria-labelledby="admin-orders-heading">
+    <div class="page-head">
+        <div>
+            <h1 id="admin-orders-heading" class="page-title">Kelola Pesanan Pelanggan</h1>
+            <p class="page-subtitle">Stok produk hanya berkurang setelah Anda mengonfirmasi pesanan menjadi Telah diterima Driver.</p>
+        </div>
+
+        <div class="toolbar-pills">
+            <a href="{% url 'core:admin_orders' %}" class="chip-btn {% if status_filter == 'all' %}is-active{% endif %}">Semua</a>
+            <a href="{% url 'core:admin_orders' %}?status=pending" class="chip-btn {% if status_filter == 'pending' %}is-active{% endif %}">Pending</a>
+            <a href="{% url 'core:admin_orders' %}?status=confirmed" class="chip-btn {% if status_filter == 'confirmed' %}is-active{% endif %}">Terkonfirmasi</a>
+            <a href="{% url 'core:admin_orders' %}?status=cancelled" class="chip-btn {% if status_filter == 'cancelled' %}is-active{% endif %}">Dibatalkan</a>
+            <a href="{% url 'core:admin_orders' %}?status=rejected" class="chip-btn {% if status_filter == 'rejected' %}is-active{% endif %}">Ditolak</a>
+        </div>
+    </div>
+
+    {% if orders %}
+        <div class="row-card-list">
+            {% for order in orders %}
+                {% with first=order.first_item %}
+                <article class="row-card row-card--admin-order">
+                    <div class="row-card__thumb">
+                        {% if first and first.product %}
+                            <img src="{{ first.product.image_url }}" alt="{{ first.product_name }}" width="88" height="88">
+                        {% endif %}
+                    </div>
+
+                    <div class="row-card__main">
+                        <h2 class="row-card__title">
+                            {{ order.order_code }} — {{ order.customer_name }}
+                        </h2>
+                        <p class="row-card__price">{{ order.total_display }}</p>
+                        <span class="row-card__code">
+                            {% for item in order.items.all %}
+                                {{ item.quantity }}x {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+
+                    <div class="row-card__status">
+                        <span class="status-caption">Status Pesanan:</span>
+                        <strong class="status-value status-value--{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </strong>
+                    </div>
+
+                    <div class="row-card__admin-actions">
+                        {% if order.status == 'pending' %}
+                            <form method="post" action="{% url 'core:admin_orders' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="order_id" value="{{ order.pk }}">
+                                <input type="hidden" name="action" value="confirm">
+                                <button type="submit" class="btn btn--olive-cta">Konfirmasi</button>
+                            </form>
+                            <form method="post" action="{% url 'core:admin_orders' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="order_id" value="{{ order.pk }}">
+                                <input type="hidden" name="action" value="reject">
+                                <button type="submit" class="btn btn--black-action">Tolak</button>
+                            </form>
+                        {% else %}
+                            <span class="chip-btn">Selesai Diproses</span>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endwith %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-panel">
+            <p>Belum ada pesanan pada filter status ini.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% load static %}
+<footer class="shell-footer">
+    <div class="shell-footer__grid">
+        <div class="shell-footer__brand">
+            <div class="shell-footer__lockup">
+                <img
+                    src="{% static 'images/logo-teh-kataji.png' %}"
+                    alt="Teh Kataji"
+                    class="shell-footer__logo"
+                    width="36"
+                    height="36"
+                >
+                <span class="shell-footer__title">Teh Kataji</span>
+            </div>
+            <p class="shell-footer__copy">
+                
+            </p>
+        </div>
+
+        <div>
+            <h2 class="shell-footer__heading">Pelanggan</h2>
+            <ul class="shell-footer__list">
+                <li><a href="{% url 'core:home' %}">Beranda</a></li>
+                <li><a href="{% url 'catalog:product_list' %}">Produk Teh</a></li>
+                <li><a href="{% url 'cart:cart_detail' %}">Keranjang Anda</a></li>
+                <li><a href="{% url 'orders:order_list' %}">Pesanan Anda</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h2 class="shell-footer__heading">Tentang &amp; Portal</h2>
+            <ul class="shell-footer__list">
+                <li><a href="{% url 'core:about' %}">Tentang Teh Kataji</a></li>
+                <li><a href="{% url 'core:help' %}">Panduan Seduh</a></li>
+                <li><a href="{% url 'core:auth' %}">Login / Register</a></li>
+                <li><a href="{% url 'core:admin_dashboard' %}">Dashboard Admin</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h2 class="shell-footer__heading">Kontak</h2>
+            <ul class="shell-footer__list">
+                <li>Giriasih, Kec. Batujajar, Kabupaten Bandung Barat</li>
+                <li><a href="mailto:hello@tehkataji.id">shiroarcher238@gmail.com</a></li>
+                <li><a href="tel:+62224208814">+62 22 420 8814</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="shell-footer__bottom">
+        <span>&copy; {% now "Y" %} Teh Kataji. Cultivated across Indonesia.</span>
+        <span>Organic Modern Indonesian Tea House</span>
+    </div>
+</footer>

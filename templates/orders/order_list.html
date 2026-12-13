@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Pesanan Anda — Teh Kataji{% endblock %}
+
+{% block content %}
+<section class="shell-section" aria-labelledby="orders-heading">
+    <div class="page-head">
+        <div>
+            <h1 id="orders-heading" class="page-title">Pesanan Anda</h1>
+        </div>
+    </div>
+
+    {% if orders %}
+        <div class="row-card-list">
+            {% for order in orders %}
+                {% with first=order.first_item %}
+                <article class="row-card row-card--order">
+                    <div class="row-card__thumb">
+                        {% if first and first.product %}
+                            <img src="{{ first.product.image_url }}" alt="{{ first.product_name }}" width="88" height="88">
+                        {% endif %}
+                    </div>
+
+                    <div class="row-card__main">
+                        <h2 class="row-card__title">
+                            {% if first %}{{ first.product_name }}{% else %}{{ order.order_code }}{% endif %}
+                            {% if order.items.count > 1 %}
+                                <span class="row-card__extra">(+{{ order.items.count|add:"-1" }} item lain)</span>
+                            {% endif %}
+                        </h2>
+                        <p class="row-card__price">{{ order.total_display }}</p>
+                        <span class="row-card__code">{{ order.order_code }} · {{ order.created_at|date:"d M Y, H:i" }}</span>
+                    </div>
+
+                    <div class="row-card__status">
+                        <span class="status-caption">Status Pesanan:</span>
+                        <strong class="status-value status-value--{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </strong>
+                    </div>
+
+                    <div class="row-card__action">
+                        {% if order.can_cancel %}
+                            <form method="post" action="{% url 'orders:order_cancel' order_id=order.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn--black-action">Batalkan</button>
+                            </form>
+                        {% else %}
+                            <button type="button" class="btn btn--disabled-action" disabled>Batalkan</button>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endwith %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-panel">
+            <p>Belum ada pesanan yang tercatat untuk sesi ini.</p>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn--olive">Mulai Belanja Teh</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
